@@ -185,3 +185,11 @@ If this project helps you, please give it a ⭐️!
 ---
 
 *Empowering AI assistants to create and manage Keynote presentations effortlessly.*
+
+
+## Security hardening defaults (VF-AdminOver fork)
+
+- Unsplash tools are disabled by default. Set `KEYNOTE_MCP_ENABLE_UNSPLASH=true` to enable.
+- File paths are constrained to allowlisted roots. Override with `KEYNOTE_MCP_ALLOWED_ROOTS` (colon-separated absolute paths).
+- Language prompt removed for non-interactive MCP startup. Set `KEYNOTE_MCP_LANG=en|zh`.
+- Runtime dependencies trimmed to reduce attack surface.

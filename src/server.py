@@ -21,7 +21,17 @@ from mcp.types import (
 from mcp.server.stdio import stdio_server
 
 from .tools import PresentationTools, SlideTools, ContentTools, ExportTools, UnsplashTools
-from .utils import KeynoteError, AppleScriptError, FileOperationError, ParameterError
+from .utils import KeynoteError, AppleScriptError, FileOperationError, ParameterError, sanitize_text_input
+
+
+def _sanitize_arguments(obj):
+    if isinstance(obj, dict):
+        return {k: _sanitize_arguments(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_sanitize_arguments(v) for v in obj]
+    if isinstance(obj, str):
+        return sanitize_text_input(obj)
+    return obj
 
 
 class KeynoteMCPServer:
@@ -33,11 +43,14 @@ class KeynoteMCPServer:
         self.slide_tools = SlideTools()
         self.content_tools = ContentTools()
         self.export_tools = ExportTools()
-        try:
-            self.unsplash_tools = UnsplashTools()
-        except ParameterError as e:
-            print(f"⚠️ Unsplash工具初始化失败: {e}")
-            self.unsplash_tools = None
+        self.unsplash_tools = None
+        enable_unsplash = str(__import__("os").getenv("KEYNOTE_MCP_ENABLE_UNSPLASH", "false")).lower() in {"1", "true", "yes"}
+        if enable_unsplash:
+            try:
+                self.unsplash_tools = UnsplashTools()
+            except ParameterError as e:
+                print(f"⚠️ Unsplash tool init failed: {e}")
+                self.unsplash_tools = None
         
         # 注册处理器
         self._register_handlers()
@@ -61,6 +74,7 @@ class KeynoteMCPServer:
         async def call_tool(name: str, arguments: dict[str, Any]) -> Sequence[TextContent | ImageContent | EmbeddedResource]:
             """调用工具"""
             try:
+                arguments = _sanitize_arguments(arguments or {})
                 # 演示文稿管理工具
                 if name == "create_presentation":
                     return await self.presentation_tools.create_presentation(

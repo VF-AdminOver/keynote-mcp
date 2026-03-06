@@ -66,7 +66,9 @@ def get_messages(lang):
         }
 
 # 选择语言
-language = select_language()
+language = os.getenv("KEYNOTE_MCP_LANG", "en").lower()
+if language not in {"en", "zh"}:
+    language = "en"
 messages = get_messages(language)
 
 # 加载环境变量
@@ -93,7 +95,7 @@ if __name__ == "__main__":
     print(messages['mcp_ready'])
     
     # 检查Unsplash配置
-    if os.getenv('UNSPLASH_KEY'):
+    if os.getenv('KEYNOTE_MCP_ENABLE_UNSPLASH','false').lower() in {'1','true','yes'} and os.getenv('UNSPLASH_KEY'):
         print(messages['unsplash_enabled'])
     else:
         print(messages['unsplash_disabled'])

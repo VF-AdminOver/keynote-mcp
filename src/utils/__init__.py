@@ -10,7 +10,8 @@ from .error_handler import (
     ParameterError,
     validate_slide_number,
     validate_coordinates,
-    validate_file_path
+    validate_file_path,
+    sanitize_text_input
 )
 
 __all__ = [
@@ -21,5 +22,6 @@ __all__ = [
     'ParameterError',
     'validate_slide_number',
     'validate_coordinates', 
-    'validate_file_path'
+    'validate_file_path',
+    'sanitize_text_input'
 ] 
